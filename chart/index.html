@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chart · Market Desk</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+  <link rel="stylesheet" href="chart_terminal.css?v=202612181911" />
+</head>
+<body data-theme="modern">
+<div class="page page-section tvk-terminal-root active" id="page-tv-killer">
+<!-- MAIN LEFT COLUMN: TOOLBARS + SPLIT CHART / VOLUME CANVAS -->
+<div class="tvk-main-workspace">
+<!-- SINGLE UNIFIED AESTHETIC HEADER ROW (Real Estate Maximized) -->
+<header class="tvk-header-row1">
+<!-- Left: Symbol Identity, Star, Price & Change -->
+<div class="tvk-header-left">
+<div class="tvk-symbol-identity">
+<span class="tvk-sym-title" id="tvk-header-symbol">RELIANCE</span>
+<button class="tvk-header-star-btn" id="tvk-header-star" onclick="window.openWatchlistSelectorModal(document.getElementById('tvk-header-symbol').textContent, null, null, event)" title="Click to choose Watchlist · Alt+W directly adds to open Watchlist">☆</button>
+<span class="tvk-exch-badge" id="tvk-header-exchange" style="display:none;"></span>
+<span class="tvk-live-price" id="tvk-header-price">2,984.50</span>
+<span class="tvk-live-change negative" id="tvk-header-change">0.00 (0.00%)</span>
+</div>
+</div>
+<!-- Center: Timeframes & Indicators (Clean Pill Styling) -->
+<div class="tvk-header-center">
+<div class="tvk-toolbar-divider"></div>
+<!-- Timeframe Intervals -->
+<div class="tvk-btn-group" id="tvk-tf-group">
+<button class="tvk-tf-btn" data-tf="1m" onclick="window.setTvkTimeframe('1m')">1m</button>
+<button class="tvk-tf-btn" data-tf="5m" onclick="window.setTvkTimeframe('5m')">5m</button>
+<button class="tvk-tf-btn" data-tf="15m" onclick="window.setTvkTimeframe('15m')">15m</button>
+<button class="tvk-tf-btn" data-tf="75m" onclick="window.setTvkTimeframe('75m')">75m</button>
+<button class="tvk-tf-btn" data-tf="1h" onclick="window.setTvkTimeframe('1h')">1h</button>
+<button class="tvk-tf-btn active" data-tf="1D" onclick="window.setTvkTimeframe('1D')">D</button>
+<button class="tvk-tf-btn" data-tf="1W" onclick="window.setTvkTimeframe('1W')">W</button>
+<button class="tvk-tf-btn" data-tf="1M" onclick="window.setTvkTimeframe('1M')">M</button>
+</div>
+<div class="tvk-toolbar-divider"></div>
+<!-- Indicators Button & Popover -->
+<div class="tvk-actions-group">
+<button class="tvk-action-btn tvk-scripts-btn active" id="tvk-scripts-toggle-btn" onclick="window.toggleTvkScriptsMenu()" title="Indicators &amp; Overlays">
+<svg fill="none" height="12" stroke="currentColor" stroke-width="2" style="vertical-align:middle; margin-right:3px;" viewbox="0 0 24 24" width="12"><path d="M3 3v18h18"></path><path d="m19 9-5 5-4-4-3 3"></path></svg>
+<span>Indicators</span>
+</button>
+<!-- Popover for EMA, Volumes & Signals -->
+<div class="tvk-scripts-popover tvk-scripts-popover-wide" id="tvk-scripts-popover" style="display: none;">
+<div class="tvk-popover-section">
+<div class="tvk-popover-title">Relative Strength (RS)</div>
+<label class="tvk-script-item">
+<input id="tvk-chk-rs-line" onchange="window.toggleTvkRsLine(this.checked)" type="checkbox"/>
+<span class="tvk-color-dot" style="background:#3b82f6; box-shadow:0 0 6px #3b82f6;"></span>
+<span>RS Line vs Benchmark (52W High Dots)</span>
+</label>
+</div>
+<div class="tvk-popover-divider"></div>
+<div class="tvk-popover-section">
+<div class="tvk-popover-header-row">
+<span class="tvk-popover-title">Moving Averages (EMA)</span>
+<button class="tvk-ema-add-btn" onclick="window.addCustomTvkEmaRow()">+ Add EMA</button>
+</div>
+<div class="tvk-ema-list-container" id="tvk-ema-list-container"></div>
+</div>
+<div class="tvk-popover-divider"></div>
+<div class="tvk-popover-section">
+<div class="tvk-popover-title">Volume Highlights (HVE / HVY / HVQ)</div>
+<div class="tvk-vol-toggles-grid">
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-hve" onchange="window.updateTvkVolumeSettings()" type="checkbox"/>
+<span class="tvk-color-dot" style="background:#39ff14; box-shadow:0 0 6px #39ff14;"></span>
+                                        HVE (Fluorescent Green)
+                                    </label>
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-hvy" onchange="window.updateTvkVolumeSettings()" type="checkbox"/>
+<span class="tvk-color-dot" style="background:#2962ff;"></span>
+                                        HVY (252D High Volume)
+                                    </label>
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-hvq" onchange="window.updateTvkVolumeSettings()" type="checkbox"/>
+<span class="tvk-color-dot" style="background:#00bcd4;"></span>
+                                        HVQ (63D High Volume)
+                                    </label>
+</div>
+</div>
+<div class="tvk-popover-divider"></div>
+<div class="tvk-popover-section">
+<div class="tvk-popover-title">Chart Signals &amp; HUDs</div>
+
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-earnings-beats" onchange="window.refreshTvkPriceMarkers()" type="checkbox"/>
+<span>Earnings Surprise / Beat Markers</span>
+</label>
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-circuit-markers" onchange="window.refreshTvkPriceMarkers()" type="checkbox"/>
+<span>Historical &amp; Upcoming Circuit Band Changes</span>
+</label>
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-fundamentals" onchange="window.toggleTvkFundamentalsHUD(this.checked)" type="checkbox"/>
+<span>Quarterly Fundamentals Table</span>
+</label>
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-cat-track" onchange="window.updateTvkCatalystTrackVisibility &amp;&amp; window.updateTvkCatalystTrackVisibility()" type="checkbox"/>
+<span class="tvk-color-dot" style="background:#f59e0b;"></span>
+<span>Show 'A' (Announcements) &amp; 'N' (News) Track</span>
+</label>
+<label class="tvk-script-item">
+<input id="tvk-chk-cat-highmove-only" onchange="window.updateTvkCatalystTrackVisibility &amp;&amp; window.updateTvkCatalystTrackVisibility()" type="checkbox"/>
+<span class="tvk-color-dot" style="background:#39ff14;"></span>
+<span>High-Movement Catalysts Only (≥3.5% / 1.8x Vol)</span>
+</label>
+
+</div>
+
+<div class="tvk-popover-divider"></div>
+<div class="tvk-popover-section">
+<div class="tvk-popover-title">Top-Right HUD Badges</div>
+<div class="tvk-vol-toggles-grid">
+
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-hud-band" onchange="window.toggleTvkHudBadge &amp;&amp; window.toggleTvkHudBadge('band', this.checked)" type="checkbox"/>
+<span>Band %</span>
+</label>
+
+<label class="tvk-script-item">
+<input checked="" id="tvk-chk-hud-age" onchange="window.toggleTvkHudBadge &amp;&amp; window.toggleTvkHudBadge('age', this.checked)" type="checkbox"/>
+<span>Listing Age</span>
+</label>
+</div>
+</div>
+</div>
+
+<button class="tvk-action-btn" id="tvk-btn-split-layout" onclick="window.toggleTvkSplitMode &amp;&amp; window.toggleTvkSplitMode()" title="Synced Split Pane: D | 15m or W | D (Shift+W)">
+<span>Split</span>
+</button>
+<button class="tvk-action-btn" id="tvk-btn-pin-note" onclick="window.startTvkCandleNoteMode &amp;&amp; window.startTvkCandleNoteMode()" title="Mark Candle &amp; Pin Note Box (Alt+K) · Alt+N for Chart Text">
+<span>+ Note</span>
+</button>
+</div>
+</div>
+
+<div class="tvk-header-right">
+<div class="tvk-top-right-hud" id="tvk-top-right-hud">
+<div class="tvk-circuit-header-strip" id="tvk-circuit-header-strip">
+<span class="tvk-band-pill" id="tvk-cur-band-badge">Band: 20%</span>
+<span class="tvk-upcoming-pill" id="tvk-upcoming-band-badge" style="display:none;"></span>
+<span class="tvk-upcoming-pill tvk-earnings-warning-pill" id="tvk-upcoming-earnings-badge" style="display:none;"></span>
+</div>
+
+<div class="tvk-hud-badge" id="tvk-badge-age" title="Age = Years since listed">
+<span class="tvk-hud-lbl">Age</span>
+<span class="tvk-hud-val" id="tvk-val-age">-- Yrs</span>
+</div>
+
+</div>
+<!-- Fullscreen Toggle Button -->
+<button class="tvk-action-btn tvk-fullscreen-btn" id="tvk-btn-fullscreen" onclick="window.toggleTvkFullScreen()" title="Full Screen (Shift+F)">
+<svg fill="none" height="13" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="13"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path></svg>
+</button>
+</div>
+</header>
+<!-- Hidden Legacy Controls (Preserving references for Lookback, Styles & S/L) -->
+<div id="tvk-hidden-legacy-controls" style="display:none;">
+<div id="tvk-range-group">
+<button class="tvk-range-btn" data-range="3m" onclick="window.setTvkLookback('3m')">3M</button>
+<button class="tvk-range-btn active" data-range="6m" onclick="window.setTvkLookback('6m')">6M</button>
+<button class="tvk-range-btn" data-range="1y" onclick="window.setTvkLookback('1y')">1Y</button>
+<button class="tvk-range-btn" data-range="3y" onclick="window.setTvkLookback('3y')">3Y</button>
+<button class="tvk-range-btn" data-range="max" onclick="window.setTvkLookback('max')">Max</button>
+</div>
+<select id="tvk-chart-type-select" onchange="window.setTvkChartType(this.value)">
+<option value="candles">Candles</option>
+<option value="hollow">Hollow Candles</option>
+<option value="hlc">HLC Bars</option>
+</select>
+<div id="tvk-size-group">
+<button class="tvk-size-btn active" data-size="S" id="tvk-size-btn-s" onclick="window.setTvkCandleSize('S')">S</button>
+<button class="tvk-size-btn" data-size="L" id="tvk-size-btn-l" onclick="window.setTvkCandleSize('L')">L</button>
+</div>
+</div>
+<!-- CHART STAGES WRAPPER: 1x1 or 1x2 SPLIT -->
+<div class="tvk-stages-wrapper mode-1x1" id="tvk-stages-wrapper">
+<!-- PRIMARY CHART STAGE: PRICE PANE + VOLUME PANE -->
+<div class="tvk-chart-stage" id="tvk-chart-stage">
+
+<!-- Top-Left OHLC + Scans Context Legend -->
+<div class="tvk-ohlc-legend">
+<div class="tvk-ohlc-line1">
+<span class="tvk-leg-sym" id="tvk-leg-sym">RELIANCE</span>
+<span class="tvk-exch-badge sm" id="tvk-leg-exch" style="display:none;"></span>
+<span class="tvk-leg-tf" id="tvk-leg-tf">D</span>
+<span id="tvk-leg-circuit"></span>
+<span class="tvk-leg-values" id="tvk-leg-ohlc">
+                            O<b id="tvk-o">--</b> H<b id="tvk-h">--</b> L<b id="tvk-l">--</b> C<b id="tvk-c">--</b>
+</span>
+</div>
+<div class="tvk-base-readiness-strip" id="tvk-base-readiness-strip"></div>
+</div>
+<!-- Floating Quarterly Fundamentals HUD (Normal Compact vs Max Institutional Toggle) -->
+<div class="tvk-fundamentals-hud is-normal" id="tvk-fundamentals-hud">
+<div class="tvk-fund-meta-header" id="tvk-fund-meta-header">
+<div class="tvk-fund-meta-line1" id="tvk-fund-meta-line1">
+<span id="tvk-meta-mcap">mcap -- Cr</span> | 
+                            <span id="tvk-meta-ff">ff -- Cr</span> | 
+                            <span id="tvk-meta-roe">roe --%</span><span id="tvk-meta-roce-sep"> | </span><span id="tvk-meta-roce">roce --%</span> | 
+                            <span id="tvk-meta-pe">p/e --</span> | 
+                            <span id="tvk-meta-listed">listed ----</span>
+<button class="tvk-fund-refresh-btn" id="tvk-fund-refresh-btn" onclick="window.refreshTvkFundamentalsNow(event)" title="Refresh quarterly filings">↻</button>
+<span class="tvk-fund-mode-switch" id="tvk-fund-mode-switch" onclick="window.toggleTvkFundHudMode(event)" title="Toggle Normal (compact 4Q) vs Max (full 8Q institutional matrix)">
+<span class="active" data-mode="normal">Normal</span><span data-mode="max">Max</span>
+</span>
+</div>
+<div class="tvk-fund-meta-line2" id="tvk-fund-meta-line2">
+<span id="tvk-meta-sector">Sector</span> | <span id="tvk-meta-industry">Industry</span>
+<span class="tvk-fund-meta-line3" id="tvk-meta-quality" style="display:none; margin-left:6px;"></span>
+</div>
+</div>
+<table class="tvk-fund-table">
+<thead>
+<tr>
+<th>FQ</th>
+<th>EPS</th>
+<th>YoY</th>
+<th>QoQ</th>
+<th>Sales</th>
+<th>YoY</th>
+<th>QoQ</th>
+<th>OPM%</th>
+<th>P/E</th>
+</tr>
+</thead>
+<tbody id="tvk-fund-tbody">
+<tr><td class="tvk-fund-empty" colspan="9">Loading quarterly data...</td></tr>
+</tbody>
+</table>
+</div>
+<!-- Catalyst Track ('A' Announcements & 'N' News) Right Above Volume Panel -->
+<div class="tvk-catalyst-track" id="tvk-catalyst-track"></div>
+<!-- Interactive Click / Hover Catalyst Inspector Card -->
+<div class="tvk-catalyst-popover" id="tvk-catalyst-popover" style="display: none;">
+<div class="tvk-cat-pop-header">
+<div class="tvk-cat-pop-badges" id="tvk-cat-pop-badges"></div>
+<button class="tvk-cat-pop-close" onclick="window.closeTvkCatalystPopover &amp;&amp; window.closeTvkCatalystPopover(true)" title="Close (Esc)">×</button>
+</div>
+<div class="tvk-cat-pop-list" id="tvk-cat-pop-list"></div>
+</div>
+<!-- Volume Pane Overlay Header & 5 Analytics HUD Pills (including 50D Turnover Cr) -->
+<div class="tvk-volume-pane-overlay" id="tvk-volume-pane-overlay">
+<div class="tvk-vol-legend">
+<span class="tvk-vol-label">Volume</span>
+<span class="tvk-vol-val" id="tvk-vol-cur">--</span>
+<span class="tvk-vol-sma-val" id="tvk-vol-sma">--</span>
+</div>
+<div class="tvk-vol-hud-pills">
+<span class="tvk-hud-pill pill-green" id="tvk-pill-turn50">50D Turn: -- Cr</span>
+<span class="tvk-hud-pill pill-green" id="tvk-pill-todayvol">Today Vol: ₹-- Cr</span>
+<span class="tvk-hud-pill pill-red" id="tvk-pill-rvol">RVol: --</span>
+<span class="tvk-hud-pill pill-green" id="tvk-pill-udvol">U/D Vol: --</span>
+</div>
+</div>
+
+<!-- Lightweight Charts Mount Container -->
+<div class="tvk-lw-chart-container" id="tvk-lw-chart-container"></div>
+<!-- TradingView-Style Native Price Scale Gutter Actions: Auto & Log -->
+<div class="tvk-axis-actions" id="tvk-axis-actions">
+<button class="tvk-axis-pill active" id="tvk-axis-btn-auto" onclick="window.resetTvkAutoScale()" title="Reset Auto Scale (Alt+0)">auto</button>
+<button class="tvk-axis-pill" id="tvk-axis-btn-log" onclick="window.toggleTvkLogScale()" title="Toggle Logarithmic Scale (Alt+L)">log</button>
+</div>
+<!-- Interactive Chart Alert Overlay & Draggable Pill Tags -->
+<div class="tvk-alerts-overlay" id="tvk-alerts-overlay"></div>
+<!-- Price & Date Range Ruler (Shift + Drag) -->
+<div class="tvk-ruler-box" id="tvk-ruler-box" style="display:none;">
+<div class="tvk-ruler-label" id="tvk-ruler-label"></div>
+</div>
+<!-- SVG Drawings Canvas Layer -->
+<svg class="tvk-drawings-svg" id="tvk-drawings-svg"></svg>
+<!-- Draggable Risk / Reward Position Sizer Overlay (Alt+R) -->
+<div class="tvk-rr-overlay" id="tvk-rr-overlay" style="display:none;">
+<div class="tvk-rr-zone profit" id="tvk-rr-profit-zone">
+<div class="tvk-rr-handle top" data-rr-handle="target"></div>
+<span class="tvk-rr-tag" id="tvk-rr-target-label">Target: --</span>
+</div>
+<div class="tvk-rr-entry-bar" data-rr-handle="entry">
+<span id="tvk-rr-summary-text">Entry: --</span>
+<div style="display:flex; gap:3px; align-items:center;">
+<button class="tvk-rr-act-btn sub" onclick="window.snapTvkRrStop &amp;&amp; window.snapTvkRrStop('lod')" title="Snap SL to Today Low">LOD</button>
+<button class="tvk-rr-act-btn sub" onclick="window.snapTvkRrStop &amp;&amp; window.snapTvkRrStop('pdl')" title="Snap SL to Prev Day Low">PDL</button>
+<button class="tvk-rr-act-btn sub" onclick="window.snapTvkRrStop &amp;&amp; window.snapTvkRrStop('atr')" title="Snap SL to Entry - 1 ATR">1ATR</button>
+<button class="tvk-rr-act-btn sub" onclick="window.editTvkRrRiskParams &amp;&amp; window.editTvkRrRiskParams()" title="Set Account Capital &amp; Risk %">Risk</button>
+<button class="tvk-rr-act-btn" onclick="window.armAlertAndCopyRrQty()" title="Arm Alert &amp; Copy Quantity">Arm</button>
+<button class="tvk-rr-act-btn close" onclick="window.closeTvkRrTool()">✕</button>
+</div>
+</div>
+<div class="tvk-rr-zone loss" id="tvk-rr-loss-zone">
+<div class="tvk-rr-handle bottom" data-rr-handle="stop"></div>
+<span class="tvk-rr-tag" id="tvk-rr-sl-label">SL: --</span>
+</div>
+</div>
+<!-- Daily Bar Replay Overlay (Alt+P) -->
+<div class="tvk-replay-bar" id="tvk-replay-bar" style="display:none;">
+<span class="tvk-replay-badge">BAR REPLAY</span>
+<span class="tvk-leg-sym" id="tvk-replay-date">--</span>
+<button class="tvk-action-btn" id="tvk-replay-play-btn" onclick="window.toggleTvkReplayPlay()">Play</button>
+<button class="tvk-action-btn" onclick="window.stepTvkReplayBar(1)" title="Step Forward (Right Arrow)">Step +1</button>
+<select class="tvk-ema-width-select" id="tvk-replay-speed">
+<option value="900">1x</option>
+<option selected="" value="450">2x</option>
+<option value="200">4x</option>
+</select>
+<button class="tvk-action-btn" onclick="window.exitTvkBarReplay()" style="color:#f23645;">Exit</button>
+</div>
+<!-- TradingView-Style Left Vertical Drawing Toolbar (Hidden per user request) -->
+<div class="tvk-drawing-toolbar" id="tvk-drawing-toolbar" style="display: none !important;">
+<button class="tvk-draw-btn active" id="tvk-tool-cursor" onclick="window.setTvkDrawingTool('cursor')" title="Crosshair / Select (Esc)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<line x1="12" x2="12" y1="2" y2="22"></line>
+<line x1="2" x2="22" y1="12" y2="12"></line>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-magnet" onclick="window.toggleTvkMagnetMode()" title="Magnet Mode (Snap to OHLC Wick) [Hold Ctrl]">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M4 14V7a4 4 0 0 1 8 0v7"></path>
+<path d="M12 14V7a4 4 0 0 1 8 0v7"></path>
+<line x1="4" x2="8" y1="14" y2="14"></line>
+<line x1="16" x2="20" y1="14" y2="14"></line>
+</svg>
+</button>
+<div class="tvk-draw-sep"></div>
+<button class="tvk-draw-btn" id="tvk-tool-trendline" onclick="window.setTvkDrawingTool('trendline')" title="Trendline (Alt+T)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<line x1="4" x2="20" y1="20" y2="4"></line>
+<circle cx="4" cy="20" fill="currentColor" r="2.5"></circle>
+<circle cx="20" cy="4" fill="currentColor" r="2.5"></circle>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-ray" onclick="window.setTvkDrawingTool('ray')" title="Horizontal Ray (Alt+J)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<line x1="4" x2="20" y1="12" y2="12"></line>
+<circle cx="4" cy="12" fill="currentColor" r="2.5"></circle>
+<polygon fill="currentColor" points="17,9 22,12 17,15"></polygon>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-hline" onclick="window.setTvkDrawingTool('hline')" title="Horizontal Line (Alt+H)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<line x1="2" x2="22" y1="12" y2="12"></line>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-fib" onclick="window.setTvkDrawingTool('fib')" title="Fibonacci Retracement (Alt+F)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<line x1="3" x2="21" y1="4" y2="4"></line>
+<line x1="3" x2="21" y1="9" y2="9"></line>
+<line x1="3" x2="21" y1="14" y2="14"></line>
+<line x1="3" x2="21" y1="20" y2="20"></line>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-box" onclick="window.setTvkDrawingTool('box')" title="Supply / Demand Box (Alt+B)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<rect height="14" rx="2" width="18" x="3" y="5"></rect>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-channel" onclick="window.setTvkDrawingTool('channel')" title="Parallel Channel (Alt+C)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<line x1="3" x2="19" y1="19" y2="5"></line>
+<line x1="5" x2="21" y1="21" y2="7"></line>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-callout" onclick="window.setTvkDrawingTool('callout')" title="Pin Note Box to Candle (Alt+K)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-text" onclick="window.setTvkDrawingTool('text')" title="Text Box Note (Alt+N)">
+<svg fill="none" height="18" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="18">
+<polyline points="4 7 4 4 20 4 20 7"></polyline>
+<line x1="12" x2="12" y1="4" y2="20"></line>
+</svg>
+</button>
+<div class="tvk-draw-sep"></div>
+<button class="tvk-draw-btn" id="tvk-tool-avwap" onclick="window.armAnchoredVwapTool()" title="Anchored VWAP (Alt+V)">
+<svg fill="none" height="18" stroke="#c084fc" stroke-width="2" viewbox="0 0 24 24" width="18">
+<circle cx="6" cy="18" r="3"></circle>
+<path d="M6 18c4-10 8-4 12-12"></path>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-rr" onclick="window.openTvkRrTool()" title="Risk / Reward Position Sizer (Alt+R)">
+<svg fill="none" height="18" stroke="#38bdf8" stroke-width="2" viewbox="0 0 24 24" width="18">
+<rect fill="rgba(8,153,129,0.3)" height="8" width="16" x="4" y="4"></rect>
+<rect fill="rgba(242,54,69,0.3)" height="8" width="16" x="4" y="12"></rect>
+<line x1="4" x2="20" y1="12" y2="12"></line>
+</svg>
+</button>
+<div class="tvk-draw-sep"></div>
+<button class="tvk-draw-btn" id="tvk-tool-undo" onclick="window.undoTvkDrawing()" title="Undo Drawing (Ctrl+Z)">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<path d="M3 7v6h6"></path>
+<path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+</svg>
+</button>
+<button class="tvk-draw-btn" id="tvk-tool-redo" onclick="window.redoTvkDrawing()" title="Redo Drawing (Ctrl+Y)">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<path d="M21 7v6h-6"></path>
+<path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"></path>
+</svg>
+</button>
+<div class="tvk-draw-sep"></div>
+<button class="tvk-draw-btn text-danger" id="tvk-tool-clear" onclick="window.clearAllTvkDrawings()" title="Clear All Drawings">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16">
+<polyline points="3 6 5 6 21 6"></polyline>
+<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+</svg>
+</button>
+</div>
+<!-- Floating Drawing Line Customizer Toolbar -->
+<div class="tvk-drawing-floating-toolbar" id="tvk-drawing-floating-toolbar" style="display: none;">
+<div class="tvk-df-colors">
+<button class="tvk-df-color-swatch" data-color="#2962ff" onclick="window.setTvkActiveDrawingColor('#2962ff')" style="background:#2962ff;" title="Blue"></button>
+<button class="tvk-df-color-swatch" data-color="#089981" onclick="window.setTvkActiveDrawingColor('#089981')" style="background:#089981;" title="Green"></button>
+<button class="tvk-df-color-swatch" data-color="#ef4444" onclick="window.setTvkActiveDrawingColor('#ef4444')" style="background:#ef4444;" title="Red"></button>
+<button class="tvk-df-color-swatch" data-color="#f59e0b" onclick="window.setTvkActiveDrawingColor('#f59e0b')" style="background:#f59e0b;" title="Yellow"></button>
+<button class="tvk-df-color-swatch" data-color="#a855f7" onclick="window.setTvkActiveDrawingColor('#a855f7')" style="background:#a855f7;" title="Purple"></button>
+<button class="tvk-df-color-swatch" data-color="#ffffff" onclick="window.setTvkActiveDrawingColor('#ffffff')" style="background:#ffffff;" title="White"></button>
+</div>
+<div class="tvk-df-divider"></div>
+<div class="tvk-df-group">
+<button class="tvk-df-btn" onclick="window.setTvkActiveDrawingWidth(1)" title="1px">1px</button>
+<button class="tvk-df-btn active" onclick="window.setTvkActiveDrawingWidth(2)" title="2px">2px</button>
+<button class="tvk-df-btn" onclick="window.setTvkActiveDrawingWidth(3)" title="3px">3px</button>
+</div>
+<div class="tvk-df-divider"></div>
+<div class="tvk-df-group">
+<button class="tvk-df-btn" id="tvk-df-style-solid" onclick="window.setTvkActiveDrawingStyle('solid')" title="Solid">Solid</button>
+<button class="tvk-df-btn" id="tvk-df-style-dashed" onclick="window.setTvkActiveDrawingStyle('dashed')" title="Dashed">Dashed</button>
+</div>
+<div class="tvk-df-divider"></div>
+<button class="tvk-df-btn" id="tvk-df-btn-extend" onclick="window.toggleTvkActiveDrawingExtend()" title="Toggle Ray Extension">Extend</button>
+<div class="tvk-df-divider"></div>
+<button class="tvk-df-btn" id="tvk-df-btn-edit" onclick="window.editSelectedTvkNote &amp;&amp; window.editSelectedTvkNote()" style="display:none;" title="Edit Note Text">Edit Text</button>
+<button class="tvk-df-btn" id="tvk-df-btn-alert" onclick="window.armAlertFromFloatingToolbar()" title="Arm Live Trendline Alert">Alert Line</button>
+<div class="tvk-df-divider"></div>
+<button class="tvk-df-btn tvk-df-delete" onclick="window.deleteActiveTvkDrawing()" title="Delete Drawing (Del / Backspace)">
+<svg fill="none" height="14" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="14">
+<polyline points="3 6 5 6 21 6"></polyline>
+<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+</svg>
+</button>
+</div>
+<!-- TradingView-Style Floating Interval Modal -->
+<div class="tvk-interval-dialog" id="tvk-interval-dialog" onclick="if(event.target===this) window.closeTvkIntervalModal()" style="display: none;">
+<div class="tvk-interval-box">
+<div class="tvk-interval-header">
+<span class="tvk-interval-title">Change Interval</span>
+<span class="tvk-interval-esc">ESC to close</span>
+</div>
+<div class="tvk-interval-input-wrap">
+<input autocomplete="off" class="tvk-interval-input" id="tvk-interval-input" placeholder="e.g. 1 (1min), 5, 15, 75, 1D, 1W, 1m (1M)" type="text"/>
+<span class="tvk-interval-hint">Enter ↵</span>
+</div>
+<div class="tvk-interval-quick-pills">
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('1m'); window.closeTvkIntervalModal();">1m</button>
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('5m'); window.closeTvkIntervalModal();">5m</button>
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('15m'); window.closeTvkIntervalModal();">15m</button>
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('1h'); window.closeTvkIntervalModal();">1H</button>
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('1D'); window.closeTvkIntervalModal();">1D</button>
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('1W'); window.closeTvkIntervalModal();">1W</button>
+<button class="tvk-int-pill" onclick="window.setTvkTimeframe('1M'); window.closeTvkIntervalModal();">1M</button>
+</div>
+</div>
+</div>
+<!-- Google-Style Floating Quick Symbol Search (Triggers when user types letters anywhere on chart) -->
+<div class="tvk-chart-quick-search" id="tvk-chart-quick-search" style="display: none;">
+<div class="tvk-cqs-box">
+<div class="tvk-cqs-input-row">
+<svg fill="none" height="16" stroke="#94a3b8" stroke-width="2" viewbox="0 0 24 24" width="16">
+<circle cx="11" cy="11" r="8"></circle>
+<line x1="21" x2="16.65" y1="21" y2="16.65"></line>
+</svg>
+<input autocomplete="off" id="tvk-cqs-input" placeholder="Type stock name or symbol..." type="text"/>
+<span class="tvk-cqs-esc-hint">ESC to close</span>
+</div>
+<div class="tvk-cqs-results" id="tvk-cqs-results"></div>
+</div>
+</div>
+<!-- TV-Killer Interactive Alert Modal -->
+<div class="tvk-alert-modal-backdrop" id="tvk-alert-modal" onclick="if(event.target===this) window.closeTvkAlertModal()" style="display: none;">
+<div class="tvk-alert-modal-card">
+<div class="tvk-alert-modal-header">
+<div class="tvk-alert-modal-title">
+<svg fill="none" height="16" stroke="#f59e0b" stroke-width="2" viewbox="0 0 24 24" width="16">
+<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+<path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+</svg>
+<span>Create Price Alert · <strong id="tvk-alert-sym">SYMBOL</strong></span>
+</div>
+<button class="tvk-alert-close-btn" onclick="window.closeTvkAlertModal()">×</button>
+</div>
+<div class="tvk-alert-modal-body">
+<div class="tvk-alert-row-meta">
+<span>Current LTP:</span>
+<strong id="tvk-alert-ltp">₹0.00</strong>
+</div>
+<div class="tvk-alert-field">
+<label for="tvk-alert-target">Target Price (₹):</label>
+<input class="tvk-alert-input" id="tvk-alert-target" placeholder="e.g. 150.00" step="0.05" type="number"/>
+</div>
+<div class="tvk-alert-field">
+<label for="tvk-alert-condition">Trigger Condition:</label>
+<select class="tvk-alert-select" id="tvk-alert-condition">
+<option value="above">Price Crosses Above ↑</option>
+<option value="below">Price Crosses Below ↓</option>
+</select>
+</div>
+<div class="tvk-alert-field">
+<label for="tvk-alert-note">Notes / Label (Optional):</label>
+<input class="tvk-alert-input" id="tvk-alert-note" placeholder="e.g. Breakout retest / 20EMA bounce" type="text"/>
+</div>
+</div>
+<div class="tvk-alert-modal-footer">
+<button class="tvk-btn-secondary" onclick="window.closeTvkAlertModal()">Cancel</button>
+<button class="tvk-btn-primary" onclick="window.submitTvkAlert()">Set Alert</button>
+</div>
+</div>
+</div>
+</div>
+<!-- DRAGGABLE SPLIT GUTTER -->
+<div class="tvk-split-gutter" id="tvk-split-gutter" style="display:none;" title="Drag to resize panes"></div>
+<!-- SECONDARY INTRADAY / MTF SPLIT STAGE (Shown in 1x2 mode) -->
+<div class="tvk-chart-stage tvk-split-stage" id="tvk-split-stage" style="display:none;">
+<div class="tvk-split-header">
+<span class="tvk-leg-sym" id="tvk-split-title">RELIANCE · 15m</span>
+<div class="tvk-btn-group">
+<button class="tvk-tf-btn" data-stf="1m" onclick="window.setTvkSplitTimeframe('1m')">1m</button>
+<button class="tvk-tf-btn" data-stf="5m" onclick="window.setTvkSplitTimeframe('5m')">5m</button>
+<button class="tvk-tf-btn active" data-stf="15m" onclick="window.setTvkSplitTimeframe('15m')">15m</button>
+<button class="tvk-tf-btn" data-stf="75m" onclick="window.setTvkSplitTimeframe('75m')">75m</button>
+<button class="tvk-tf-btn" data-stf="1h" onclick="window.setTvkSplitTimeframe('1h')">1h</button>
+<button class="tvk-tf-btn" data-stf="1D" onclick="window.setTvkSplitTimeframe('1D')">D</button>
+<button class="tvk-tf-btn" data-stf="1W" onclick="window.setTvkSplitTimeframe('1W')">W</button>
+<button class="tvk-tf-btn" data-stf="1M" onclick="window.setTvkSplitTimeframe('1M')">M</button>
+</div>
+<span class="tvk-band-pill" id="tvk-split-orh-badge" style="color:#f59e0b; border-color:#f59e0b;">ORH: --</span>
+</div>
+<div class="tvk-lw-chart-container" id="tvk-split-lw-container" style="height:100%;"></div>
+</div>
+</div>
+</div>
+<!-- Global Daily Historical Repair Progress Bar Card -->
+
+<!-- RIGHT-DOCKED WATCHLIST (TradingView Replica with Sync, CRUD & 5-Color Tags) -->
+<aside class="tvk-watchlist-rail" id="tvk-watchlist-rail">
+<!-- DRAGGABLE WATCHLIST RESIZER HANDLE -->
+<div class="tvk-watchlist-resizer" id="tvk-watchlist-resizer" title="Drag to resize watchlist width"></div>
+<div class="tvk-wl-top-bar">
+<div class="tvk-wl-selector-group">
+<select class="tvk-wl-dropdown" id="tvk-wl-select" onchange="window.switchTvkWatchlist(this.value)"></select>
+<span class="tvk-wl-count" id="tvk-wl-count">0</span>
+</div>
+<div class="tvk-wl-crud-btns">
+
+<button class="tvk-wl-icon-btn" id="tvk-btn-wl-refresh" onclick="window.refreshVolContScans &amp;&amp; window.refreshVolContScans(false)" title="Refresh Scans &amp; Watchlist Data">↻</button>
+<button class="tvk-wl-icon-btn" onclick="window.openTvkBulkPasteModal()" title="Bulk Paste CSV Symbols (or Ctrl+V on Watchlist)">⎘</button>
+<button class="tvk-wl-icon-btn" id="tvk-btn-wl-export" onclick="window.openTvkExportModal()" title="Export Watchlist (Copy CSV / Download .txt)">⇪</button>
+<button class="tvk-wl-icon-btn" onclick="window.createTvkWatchlistPrompt()" title="New Watchlist">+</button>
+<button class="tvk-wl-icon-btn" onclick="window.renameTvkWatchlistPrompt()" title="Rename Watchlist">✎</button>
+<button class="tvk-wl-icon-btn" onclick="window.deleteTvkWatchlistPrompt()" title="Delete Watchlist">🗑</button>
+</div>
+</div>
+<div class="tvk-wl-search-wrap">
+<input autocomplete="off" class="tvk-wl-search-input" id="tvk-wl-search" oninput="window.onTvkWatchlistSearchInput(this.value)" onkeydown="window.onTvkWatchlistSearchKeyDown(event)" placeholder="Search or type to shortlist..." type="text"/>
+<!-- Google-Style Animated Autocomplete Dropdown -->
+<div class="tvk-search-autocomplete" id="tvk-search-autocomplete" style="display: none;"></div>
+</div>
+
+<!-- Column Headers (Dynamically includes added columns) -->
+<div class="tvk-wl-col-header" id="tvk-wl-col-header">
+<span class="tvk-wl-col-sym">Symbol</span>
+<span class="tvk-wl-col-rt" id="tvk-wl-metric-hdr" onclick="window.cycleTvkWatchlistMetricMode()" style="font-size:0.68rem; color:#64748b; font-weight:600; cursor:pointer;" title="Click to toggle Last / Chg or RVol">Last / Chg ▾</span>
+</div>
+<!-- Scrollable Watchlist Items -->
+<div class="tvk-wl-list" id="tvk-wl-list"></div>
+</aside>
+<!-- SIBLING RAIL: GLOBAL ACTIVE & TRIGGERED ALERTS DOCK -->
+<aside class="tvk-watchlist-rail tvk-alerts-rail" id="tvk-alerts-rail" style="display:none;">
+<div class="tvk-watchlist-resizer" id="tvk-alerts-resizer" title="Drag to resize alerts panel"></div>
+<div class="tvk-wl-top-bar">
+<span class="tvk-wl-title" style="font-weight:700; color:#f8fafc; font-size:12.5px;">Alerts</span>
+<span class="tvk-al-count" id="tvk-global-alerts-count">0</span>
+<button class="tvk-wl-icon-btn" onclick="window.toggleTvkWatchlistRail()" title="Collapse (Ctrl+B)">»</button>
+</div>
+<div class="tvk-al-dock-tabs">
+<button class="tvk-al-tab active" id="tvk-al-tab-active" onclick="window.switchTvkAlertsSubtab('active')" type="button">Active</button>
+<button class="tvk-al-tab" id="tvk-al-tab-log" onclick="window.switchTvkAlertsSubtab('triggered')" type="button">Log</button>
+<button class="tvk-al-sound-preview" id="tvk-al-push-btn" onclick="window.toggleWebPushSubscription &amp;&amp; window.toggleWebPushSubscription()" title="Enable or manage Mobile Push Alerts on this device" type="button">Push</button>
+<div class="tvk-al-sound-wrap" title="Notification sound preset">
+<select aria-label="Notification Sound" class="tvk-al-sound-select" id="tvk-alert-sound-select" onchange="window.setAlertSoundPreset &amp;&amp; window.setAlertSoundPreset(this.value, true)">
+<option value="crystal_ping">Crystal</option>
+<option value="sonar_pulse">Sonar</option>
+<option value="soft_bell">Bell</option>
+<option value="radar_sweep">Radar</option>
+<option value="zen_chime">Zen</option>
+<option value="muted">Muted</option>
+</select>
+<button class="tvk-al-sound-preview" id="tvk-alert-sound-preview" onclick="window.playAlertChime &amp;&amp; window.playAlertChime('trigger')" title="Preview selected notification sound" type="button">Test</button>
+</div>
+</div>
+<div class="tvk-al-col-hdr" id="tvk-global-alerts-colhdr"></div>
+<div class="tvk-wl-list tvk-al-list" id="tvk-global-alerts-list" tabindex="0"></div>
+</aside>
+<!-- SIBLING RAIL: WATCHLIST CATALYST FEED -->
+<aside class="tvk-watchlist-rail" id="tvk-feed-rail" style="display:none;">
+<div class="tvk-wl-top-bar">
+<span class="tvk-wl-title" style="font-weight:700; color:#f8fafc; font-size:12px;">Watchlist Catalysts</span>
+<button class="tvk-wl-icon-btn" onclick="window.refreshTvkWatchlistCatalystFeed()" title="Refresh">↻</button>
+<button class="tvk-wl-icon-btn" onclick="window.toggleTvkWatchlistRail()" title="Collapse (Ctrl+B)">»</button>
+</div>
+<div class="tvk-wl-list" id="tvk-global-feed-list"></div>
+</aside>
+<!-- 36PX TRADINGVIEW-STYLE RIGHTMOST ICON STRIP -->
+<nav class="tvk-right-icon-dock">
+<button class="tvk-dock-btn active" data-dock="watchlist" onclick="window.switchTvkRightDock('watchlist')" title="Watchlist">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="16"><line x1="8" x2="21" y1="6" y2="6"></line><line x1="8" x2="21" y1="12" y2="12"></line><line x1="8" x2="21" y1="18" y2="18"></line><line x1="3" x2="3.01" y1="6" y2="6"></line><line x1="3" x2="3.01" y1="12" y2="12"></line><line x1="3" x2="3.01" y1="18" y2="18"></line></svg>
+</button>
+<button class="tvk-dock-btn" data-dock="alerts" onclick="window.switchTvkRightDock('alerts')" title="Alerts &amp; Proximity">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+</button>
+<button class="tvk-dock-btn" data-dock="feed" onclick="window.switchTvkRightDock('feed')" title="Watchlist Catalyst Feed">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="15"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+</button>
+<div style="flex:1;"></div>
+<button class="tvk-dock-btn" onclick="window.openTvkBulkPasteModal()" title="Bulk Paste Symbols / Sections">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect height="4" rx="1" ry="1" width="8" x="8" y="2"></rect></svg>
+</button>
+<button class="tvk-dock-btn" onclick="window.triggerTvkScreenshot()" title="Save Journal Snapshot (Alt+S)">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="15"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+</button>
+<button class="tvk-dock-btn" onclick="window.toggleTvkBarReplayMode()" title="Daily Bar Replay (Alt+P)">
+<svg fill="none" height="15" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24" width="15"><polygon points="11 19 2 12 11 5 11 19"></polygon><polygon points="22 19 13 12 22 5 22 19"></polygon></svg>
+</button>
+</nav>
+<!-- BULK PASTE MODAL -->
+<div class="tvk-alert-modal-backdrop" id="tvk-bulk-paste-modal" onclick="if(event.target===this) window.closeTvkBulkPasteModal()" style="display:none;">
+<div class="tvk-alert-modal-card" style="width:440px;">
+<div class="tvk-alert-modal-header">
+<span class="tvk-alert-modal-title">Bulk Import Symbols &amp; Sections</span>
+<button class="tvk-alert-close-btn" onclick="window.closeTvkBulkPasteModal()">×</button>
+</div>
+<div class="tvk-alert-modal-body">
+<div style="font-size:11px; color:#94a3b8; margin-bottom:8px;">
+                        Paste comma or line-separated symbols. Use <code>### SECTION NAME</code> to create collapsible section headers.
+                    </div>
+<textarea class="tvk-alert-input" id="tvk-bulk-paste-input" placeholder="### TIER 1 PIVOTS
+NSE:RELIANCE, NSE:TCS
+### BREAKOUTS
+NSE:INFY, NSE:HDFCBANK" rows="8" style="width:100%; font-family:monospace; resize:vertical;"></textarea>
+</div>
+<div class="tvk-alert-modal-footer">
+<button class="tvk-btn-secondary" onclick="window.closeTvkBulkPasteModal()">Cancel</button>
+<button class="tvk-btn-primary" onclick="window.submitTvkBulkPaste()">Import Symbols</button>
+</div>
+</div>
+</div>
+<!-- EXPORT WATCHLIST MODAL -->
+<div class="tvk-alert-modal-backdrop" id="tvk-export-modal" onclick="if(event.target===this) window.closeTvkExportModal()" style="display:none;">
+<div class="tvk-alert-modal-card" style="width:460px; background:#0f1117; border:1px solid rgba(255,255,255,0.12);">
+<div class="tvk-alert-modal-header">
+<span class="tvk-alert-modal-title">Export Watchlist · <strong id="tvk-export-wl-name">Watchlist</strong></span>
+<button class="tvk-alert-close-btn" onclick="window.closeTvkExportModal()">×</button>
+</div>
+<div class="tvk-alert-modal-body">
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:11px; color:#94a3b8;">
+<span id="tvk-export-count">0 symbols</span>
+<label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; color:#cbd5e1;">
+<input id="tvk-export-include-sections" onchange="window.refreshTvkExportPreview()" type="checkbox"/>
+<span>Include ### Sections</span>
+</label>
+</div>
+<textarea class="tvk-alert-input" id="tvk-export-preview" readonly="" rows="6" style="width:100%; font-family:'JetBrains Mono', monospace; font-size:11px; resize:vertical; background:#090b10; color:#e2e8f0; border:1px solid rgba(255,255,255,0.1);"></textarea>
+</div>
+<div class="tvk-alert-modal-footer">
+<button class="tvk-btn-secondary" onclick="window.closeTvkExportModal()">Close</button>
+<button class="tvk-btn-secondary" id="tvk-export-copy-btn" onclick="window.copyTvkExportCsv()">Copy to Clipboard</button>
+<button class="tvk-btn-primary" id="tvk-export-dl-btn" onclick="window.downloadTvkExportTxt()">Download .txt</button>
+</div>
+</div>
+</div>
+<!-- TradingView Right-Click Context Menu -->
+<div class="tvk-context-menu" id="tvk-context-menu" style="display:none;"></div>
+<!-- Chart Customization & Styling Modal (Right-Click on Chart or Alt+S) -->
+<div class="tvk-custom-modal-backdrop" id="tvk-chart-custom-modal" onclick="if(event.target===this) window.closeTvkChartCustomModal()" style="display: none;">
+<div class="tvk-custom-modal-card glass">
+<div class="tvk-custom-modal-header">
+<div class="tvk-custom-modal-title">
+<svg fill="none" height="18" stroke="#38bdf8" stroke-width="2" viewbox="0 0 24 24" width="18">
+<circle cx="12" cy="12" r="10"></circle>
+<path d="M12 2a10 10 0 0 1 0 20z"></path>
+</svg>
+<span>Chart &amp; Candle Styling</span>
+</div>
+<button class="tvk-alert-close-btn" onclick="window.closeTvkChartCustomModal()">×</button>
+</div>
+<div class="tvk-custom-modal-body">
+<!-- 1. Candle Style Mode -->
+<div class="tvk-custom-group">
+<label class="tvk-custom-label">Candle Style</label>
+<div class="tvk-custom-btn-grid" id="tvk-style-preset-grid">
+<button class="tvk-style-preset-btn active" data-style="solid" onclick="window.setTvkCandleStyleMode('solid')">Solid Classic</button>
+<button class="tvk-style-preset-btn" data-style="glass" onclick="window.setTvkCandleStyleMode('glass')">Glass Candles</button>
+<button class="tvk-style-preset-btn" data-style="gradient" onclick="window.setTvkCandleStyleMode('gradient')">Gradient Depth</button>
+<button class="tvk-style-preset-btn" data-style="hollow" onclick="window.setTvkCandleStyleMode('hollow')">Hollow</button>
+<button class="tvk-style-preset-btn" data-style="hlc" onclick="window.setTvkCandleStyleMode('hlc')">HLC Bars</button>
+</div>
+</div>
+<!-- 2. Chart Background Theme -->
+<div class="tvk-custom-group">
+<label class="tvk-custom-label">Chart Background Theme (Zero Blue Tint)</label>
+<div class="tvk-custom-btn-grid" id="tvk-bg-theme-grid">
+<button class="tvk-style-preset-btn active" data-bg="studio_grey" onclick="window.setTvkChartBackgroundTheme('studio_grey')">Studio Dark Grey</button>
+<button class="tvk-style-preset-btn" data-bg="gradient_grey" onclick="window.setTvkChartBackgroundTheme('gradient_grey')">Graphite Gradient</button>
+<button class="tvk-style-preset-btn" data-bg="glassmorphic" onclick="window.setTvkChartBackgroundTheme('glassmorphic')">Glassmorphic Frost</button>
+<button class="tvk-style-preset-btn" data-bg="jet_black" onclick="window.setTvkChartBackgroundTheme('jet_black')">Carbon Black</button>
+</div>
+</div>
+<!-- 3. Candle Color Presets -->
+<div class="tvk-custom-group">
+<label class="tvk-custom-label">Color Presets</label>
+<div class="tvk-palette-presets-row">
+<button class="tvk-pal-btn active" id="tvk-pal-emerald" onclick="window.applyTvkColorPreset('emerald_crimson')">
+<span class="tvk-pal-dot" style="background:#089981;"></span>
+<span class="tvk-pal-dot" style="background:#f23645;"></span>
+<span>Emerald / Crimson</span>
+</button>
+<button class="tvk-pal-btn" id="tvk-pal-mint" onclick="window.applyTvkColorPreset('mint_ruby_glass')">
+<span class="tvk-pal-dot" style="background:#34d399; box-shadow:0 0 5px #34d399;"></span>
+<span class="tvk-pal-dot" style="background:#f43f5e; box-shadow:0 0 5px #f43f5e;"></span>
+<span>Glass Mint / Ruby</span>
+</button>
+<button class="tvk-pal-btn" id="tvk-pal-neon" onclick="window.applyTvkColorPreset('cyber_neon')">
+<span class="tvk-pal-dot" style="background:#22c55e;"></span>
+<span class="tvk-pal-dot" style="background:#ef4444;"></span>
+<span>Cyber Neon</span>
+</button>
+<button class="tvk-pal-btn" id="tvk-pal-ice" onclick="window.applyTvkColorPreset('ice_coral')">
+<span class="tvk-pal-dot" style="background:#38bdf8;"></span>
+<span class="tvk-pal-dot" style="background:#fb7185;"></span>
+<span>Ice / Coral</span>
+</button>
+</div>
+</div>
+<!-- 4. Custom Color Pickers -->
+<div class="tvk-custom-group">
+<label class="tvk-custom-label">Custom Candle Colors</label>
+<div class="tvk-custom-pickers-grid">
+<div class="tvk-picker-field">
+<span>Bullish (Up)</span>
+<div class="tvk-color-input-wrap">
+<input id="tvk-custom-up-color" onchange="window.onTvkCustomColorChange()" type="color" value="#089981"/>
+<span id="tvk-custom-up-hex">#089981</span>
+</div>
+</div>
+<div class="tvk-picker-field">
+<span>Bearish (Down)</span>
+<div class="tvk-color-input-wrap">
+<input id="tvk-custom-down-color" onchange="window.onTvkCustomColorChange()" type="color" value="#f23645"/>
+<span id="tvk-custom-down-hex">#f23645</span>
+</div>
+</div>
+<div class="tvk-picker-field">
+<span>Up Wick / Border</span>
+<div class="tvk-color-input-wrap">
+<input id="tvk-custom-up-wick" onchange="window.onTvkCustomColorChange()" type="color" value="#089981"/>
+<span id="tvk-custom-up-wick-hex">#089981</span>
+</div>
+</div>
+<div class="tvk-picker-field">
+<span>Down Wick / Border</span>
+<div class="tvk-color-input-wrap">
+<input id="tvk-custom-down-wick" onchange="window.onTvkCustomColorChange()" type="color" value="#f23645"/>
+<span id="tvk-custom-down-wick-hex">#f23645</span>
+</div>
+</div>
+</div>
+</div>
+<!-- 5. Glass / Fill Opacity Slider -->
+<div class="tvk-custom-group" id="tvk-opacity-group">
+<div style="display:flex; justify-content:space-between;">
+<label class="tvk-custom-label">Candle Fill Opacity (Glass Effect)</label>
+<span id="tvk-opacity-val" style="font-size:0.75rem; color:#38bdf8; font-family:monospace; font-weight:700;">45%</span>
+</div>
+<input class="tvk-custom-range" id="tvk-opacity-slider" max="100" min="15" oninput="window.onTvkOpacitySliderChange(this.value)" type="range" value="45"/>
+</div>
+</div>
+<div class="tvk-custom-modal-footer">
+<button class="tvk-btn-secondary" onclick="window.resetTvkChartThemeToDefault()">Reset Defaults</button>
+<button class="tvk-btn-primary" onclick="window.closeTvkChartCustomModal()">Done</button>
+</div>
+</div>
+</div>
+<!-- Inline Text Input Modal (Replaces window.prompt for Text Notes, Watchlists & Bulk Paste) -->
+<div class="tvk-inline-modal-backdrop" id="tvk-inline-modal" style="display:none;">
+<div class="tvk-inline-modal-card">
+<div class="tvk-inline-modal-title" id="tvk-inline-modal-title">Edit</div>
+<textarea class="tvk-inline-modal-input" id="tvk-inline-modal-input" rows="2"></textarea>
+<div class="tvk-inline-modal-actions">
+<button class="tvk-action-btn" onclick="window.closeTvkInlineModal(null)">Cancel</button>
+<button class="tvk-action-btn tvk-btn-primary" onclick="window.confirmTvkInlineModal()">Save</button>
+</div>
+</div>
+</div>
+<!-- Drawings Object Tree Popover -->
+<div class="tvk-obj-tree-popover" id="tvk-object-tree-popover" style="display:none;">
+<div style="display:flex; justify-content:space-between; align-items:center; padding:4px 6px; border-bottom:1px solid rgba(255,255,255,0.08); font-size:11px; font-weight:700; color:#cbd5e1;">
+<span>Drawings Tree</span>
+<button class="tvk-wl-icon-btn" onclick="window.toggleTvkObjectTreePopover(false)">×</button>
+</div>
+<div id="tvk-object-tree-list" style="padding:4px 0;"></div>
+</div>
+<!-- Lightweight Non-Blocking Toast Banner -->
+<div class="tvk-toast-banner" id="tvk-toast-banner" style="display:none;"></div>
+</div>
+
+  <script>
+    window.TVK_CONFIG = {
+      liveStreamUrl: '/api/live_stream' // Optional SSE endpoint for real-time ticks
+    };
+  </script>
+  <script src="mode.js?v=202612181911"></script>
+  <script src="static-api.js?v=202612181911"></script>
+  <script src="chart_terminal.js?v=202612181911"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (typeof window.initTvKillerPage === 'function') {
+        window.initTvKillerPage(new URLSearchParams(location.search).get('s') || localStorage.getItem('tvk_active_symbol') || 'RELIANCE');
+      }
+    });
+  </script>
+</body>
+</html>
