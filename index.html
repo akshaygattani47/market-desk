@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market Desk · NSE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%233fb6a8'/%3E%3Cpath d='M3 11l3-3 2 2 5-5' stroke='white' stroke-width='1.8' fill='none'/%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=202701021943" />
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="dot"></span>Market Desk</div>
+    <nav class="tabs" id="tabs">
+      <a href="#market" data-p="market">Market</a>
+      <a href="#groups" data-p="groups">Themes</a>
+      <a href="#setups" data-p="setups">Setups</a>
+      <a href="#ipos" data-p="ipos">IPOs</a>
+      <a href="#tools" data-p="tools">My desk</a>
+      <a href="chart/" target="_blank" rel="noopener">Charts ↗</a>
+    </nav>
+    <div class="status">
+      <span class="pill hide-s">Data <b id="asof">–</b></span>
+      <span class="pill hide-s"><b id="universe">–</b> stocks</span>
+      <span class="pill" id="mkt-status">–</span>
+      <span class="pill hide-s">Next update <b id="countdown">–</b></span>
+      <button class="iconbtn" id="theme" title="Light / dark">◐</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="strip" id="strip"></div>
+
+  <!-- MARKET -->
+  <section class="page" id="p-market">
+    <div class="card" id="bq-card" hidden>
+      <h2>Today <span class="sp"></span><span class="pill" id="bq-date"></span></h2>
+      <div class="bq-chips" id="bq-chips"></div>
+      <div class="bq-checks" id="bq-checks"></div>
+      <div class="bq-read" id="bq-read"></div>
+      <div class="vd-strip"><span class="dim">Size, last 10 days:</span><span id="vd-strip"></span><span class="dim" id="vd-strip-txt"></span></div>
+    </div>
+
+
+    <div class="card" id="mo-card" hidden>
+      <h2>Momentum <span class="sp"></span><span class="seg rng"><button data-r="1">1M</button><button data-r="3" class="on">3M</button><button data-r="6">6M</button><button data-r="12">1Y</button><button data-r="c">Custom</button></span></h2>
+      <div class="mo-num"><b id="mo-now"></b><span id="mo-zone"></span><span class="mo-day" id="mo-day"></span></div>
+      <div id="mo-chart"></div>
+      <div class="mo-p"><div class="mo-h"><b>Breakouts</b><span>stocks up 4%+ / down 4%+</span><i id="mo-w0"></i><strong id="mo-v0"></strong></div><div id="mo-c0"></div></div>
+      <div class="mo-p"><div class="mo-h"><b>Close</b><span>closed in the upper half minus lower half of the day</span><i id="mo-w1"></i><strong id="mo-v1"></strong></div><div id="mo-c1"></div></div>
+      <div class="mo-p"><div class="mo-h"><b>Volume</b><span>% of stocks with heavy / dry volume</span><i id="mo-w2"></i><strong id="mo-v2"></strong></div><div id="mo-c2"></div></div>
+      <h3 class="mo-t">Last 7 days</h3>
+      <div class="tbl-wrap"><table class="mo-tbl"><thead><tr><th>Day</th><th>Breakouts</th><th>Close</th><th>Volume</th><th>Momentum</th></tr></thead><tbody id="mo-rows"></tbody></table></div>
+      <details class="more"><summary>How it is worked out</summary><p class="sub">From −100 to +100: stocks up 4%+ against stocks down 4%+, and whether big movers closed high or low in the day. High volume makes the reading bigger, thin volume smaller. The reading uses 3-day averages; the three charts and the table show each day on its own. Close counts only stocks that moved 5%+ in the day. Heavy volume is 1.5 times a stock's 20-day average or more, dry is half or less.</p></details>
+    </div>
+
+    <div class="card" id="tp-card" hidden>
+      <h2>Turning points</h2>
+      <p id="tp-text" class="br-text"></p>
+      <div class="tp-two" id="tp-signs"></div>
+      <p class="sub" style="margin-top:8px">Signs marked "watch only" did not say much in 10 years of data, so they are not counted. Hover or tap a sign to see what it looks for.</p>
+    </div>
+
+    <div class="card" id="br-card" hidden>
+      <h2>Breadth <span class="sp"></span><span class="seg" id="br-ema" title="Show the share of stocks above this EMA"><button data-v="10">10</button><button data-v="20" class="on">20</button><button data-v="50">50</button><button data-v="200">200</button></span><span class="seg rng"><button data-r="1">1M</button><button data-r="3" class="on">3M</button><button data-r="6">6M</button><button data-r="12">1Y</button><button data-r="c">Custom</button></span></h2>
+      <p id="br-text" class="br-text"></p>
+      <div id="br-chart"></div>
+      <div id="br-turns" class="br-turns"></div>
+      <div class="tbl-wrap"><table class="br-t"><thead><tr><th rowspan="2">Day</th><th rowspan="2">Stage</th><th rowspan="2" class="n">Small-cap</th><th colspan="2">Moved 4%+</th><th rowspan="2" class="n">Volume</th><th rowspan="2" class="n">UH/LH</th><th rowspan="2" class="n br-x">Momentum</th><th colspan="3" class="br-x">Above EMA</th></tr>
+        <tr><th class="n">Up</th><th class="n">Down</th><th class="n br-x">20</th><th class="n br-x">50</th><th class="n br-x">200</th></tr></thead><tbody id="br-rows"></tbody></table></div>
+      <details class="more" id="br-alike"><summary></summary><div></div></details>
+      <button class="btn" id="br-more" style="margin-top:8px">Show 20 days</button>
+      <details class="more"><summary>What the columns mean</summary><p class="sub"><b>Volume</b>: stocks trading 1.5 times their average volume or more, against stocks trading half or less. Above 1 = money is coming in. <b>UH/LH</b>: of stocks that moved 5%+ in the day, how many closed in the upper half against the lower half. Plus = buyers held on.</p></details>
+    </div>
+
+    <div class="card" id="tn-card">
+      <h2>Themes now <span class="sp"></span><span class="seg" id="tn-per"><button data-v="1W">1W</button><button data-v="1M" class="on">1M</button><button data-v="3M">3M</button></span>
+        <a class="btn" href="#groups">All →</a></h2>
+      <div class="tn-lines" id="tn-lines"></div><div class="tn-lines" id="tn-turn"></div>
+      <div class="tbl-wrap"><table><thead><tr><th>Theme</th><th>Stock</th><th class="n">RS</th><th class="n">1D</th><th class="n">1W</th><th class="n">1M</th><th>Why it's here</th></tr></thead>
+        <tbody id="tn-picks"></tbody></table></div>
+      <p class="sub" style="margin-top:8px">Top 3 stocks (RS 70+) of the five hottest themes that are in a setup, tight, or resting after a momentum burst 2–5 days ago.</p>
+    </div>
+
+    <div class="card" id="sa-card" hidden>
+      <h2>Daily SA questions <span class="sp"></span><button class="btn" id="bq-all">Open all</button></h2>
+      <div id="bq-list"></div>
+      <p class="sub" style="margin-top:8px">Answered by SA_Bot from today's data.</p>
+    </div>
+
+    <details class="card" id="mm-card">
+      <summary>More detail: fresh highs and lows</summary>
+      <p class="sub" style="margin-top:10px">Stocks trading above their highest / below their lowest price of the period (intraday), liquid universe.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Period</th><th class="n">New lows</th><th class="n">New highs</th><th class="n">Net</th><th class="n">Prev net</th></tr></thead>
+        <tbody id="hl"></tbody></table></div>
+    </details>
+
+    <div class="card" id="hl-card" hidden>
+      <h2>Are setups working? <span class="sp"></span><span class="pill" id="hl-days"></span></h2>
+      <p class="sub">SA_Bot paper-trades breakout, pocket pivot, pullback and 4% burst setups every day. For information only: your size comes from the market stage.</p>
+      <div class="mm-top">
+        <div class="mm-statebox" id="hl-verdict"></div>
+      </div>
+      <svg class="mm-chart" id="hl-chart" viewBox="0 0 900 200" preserveAspectRatio="none" style="height:170px"></svg>
+      <div style="margin-top:14px">
+        <div><h2 style="margin-bottom:8px">By setup (last 3 months)</h2><div class="tbl-wrap"><table><thead><tr><th>Setup</th><th class="n">Closed</th><th class="n">Avg R</th><th class="n">Win %</th><th class="n">Total R</th><th class="n">Open now</th></tr></thead><tbody id="hl-per"></tbody></table></div></div>
+      </div>
+    </div>
+
+    </div>
+
+    <div class="card">
+      <h2>Stocks in play today <span class="new">SA</span></h2>
+      <p class="sub">Biggest turnover surges, gaps and moves, with the latest filing or headline.</p>
+      <div class="tbl-wrap"><table><thead><tr><th>Stock</th><th class="n">1D</th><th class="n">Turnover ×</th><th>Why</th></tr></thead>
+        <tbody id="in-play"></tbody></table></div>
+    </div>
+
+    <div class="card">
+      <h2>Report card</h2>
+      <p class="sub">Average result of SA_Bot's paper trades by the size on the day they were bought, and how much strong themes beat the typical stock in the next 20 sessions.</p>
+      <div class="tbl-wrap" id="record"></div>
+    </div>
+  </section>
+
+
+  <!-- GROUPS -->
+  <section class="page" id="p-groups">
+    <div class="tb-grid">
+      <div class="tb-list">
+        <input class="tb-find" id="tb-find" placeholder="Find a stock, theme or industry" autocomplete="off">
+        <div class="card"><h2>Themes</h2><div id="tb-themes"></div></div>
+        <div class="card"><h2>Sectors</h2><div id="tb-secs"></div>
+          <p class="sub" style="margin-top:8px">Click a sector to see its industries, and any row to see its stocks. Each number is the middle stock of the group.</p>
+          <p class="sub" id="tb-todo"></p></div>
+      </div>
+      <div class="card tb-detail" id="tb-detail"></div>
+    </div>
+  </section>
+
+  <!-- SETUPS -->
+  <section class="page" id="p-setups">
+    <div class="card">
+      <h2>Daily swing setups <span class="pill" id="ds-count"></span><span class="sp"></span>
+        <button class="btn" id="copy-daily">Copy for TradingView</button></h2>
+      <p class="sub" id="ds-sub"></p>
+      <div class="filters">
+        <span class="seg" id="ds-type"><button data-v="" class="on">All</button><button data-v="Tight">Tight</button><button data-v="Pullback">Pullback</button></span>
+        <label><input type="checkbox" id="ds-top"> Top groups only</label>
+        <label><input type="checkbox" id="ds-hidew"> Hide weekly-only groups</label>
+        <span class="sp"></span>
+        <label>Open charts in <select id="chart-dest"><option value="desk">Desk chart</option><option value="tv">TradingView</option></select></label>
+      </div>
+      <div id="daily-setups"></div>
+    </div>
+    <div class="card">
+      <h2>Weekly setups <span class="pill" id="ws-count"></span><span class="sp"></span>
+        <button class="btn" id="copy-weekly">Copy for TradingView</button></h2>
+      <p class="sub">Uptrend on the weekly chart (above a rising 10-week and 30-week average) with tight weekly closes or a pullback to the 10-week average. Top-group stocks first.</p>
+      <div class="tbl-wrap"><table><thead><tr><th></th><th>Stock</th><th>Type</th><th class="n">RS</th><th class="n">Close</th><th class="n">Trigger</th><th class="n">Stop</th><th class="n">Risk</th><th class="n">From high</th><th class="n">₹ Cr/day</th><th>Group</th></tr></thead>
+        <tbody id="weekly-setups"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- IPOS -->
+  <section class="page" id="p-ipos">
+    <div class="card">
+      <h2>Recent listings <span class="pill" id="ipo-count"></span><span class="sp"></span><button class="btn" id="copy-ipo">Copy for TradingView</button></h2>
+      <p class="sub">Stocks listed on NSE in the last year (NSE listing date, so SME and BSE moves are included). Prices are from the listing-day close. A list to look through, not a signal: in 2015–2026 setups in new listings did no better than in older stocks.</p>
+      <div class="filters">
+        <span class="seg" id="ipo-age"><button data-v="30">30 days</button><button data-v="90">90 days</button><button data-v="180">6 months</button><button data-v="365" class="on">1 year</button></span>
+        <label><input type="checkbox" id="ipo-liq" checked> ₹1 Cr+ a day</label>
+        <label><input type="checkbox" id="ipo-up"> Uptrend only</label>
+        <label><input type="checkbox" id="ipo-near"> Within 10% of high</label>
+        <label><input type="checkbox" id="ipo-setup"> In a setup</label>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th></th>
+        <th class="sort" data-k="s">Stock</th><th class="sort" data-k="listed">Listed</th><th class="n sort" data-k="days">Sessions</th>
+        <th class="n">Listing close</th><th class="n">Close</th><th class="n sort" data-k="from_list">From listing</th><th class="n sort" data-k="from_high">From high</th>
+        <th class="n sort" data-k="w1">1W</th><th class="n sort" data-k="m1">1M</th><th class="n sort" data-k="t">₹ Cr/day</th><th class="n sort" data-k="rs">RS</th><th>Trend</th><th>Setup</th></tr></thead>
+        <tbody id="ipo-rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="page" id="p-tools">
+    <div class="card">
+      <h2>Find a stock</h2>
+      <div class="row-f ac"><input id="find" placeholder="Symbol or company name" autocomplete="off" style="flex:1;min-width:220px" /><div class="ac-list" id="find-ac" hidden></div></div>
+      <div id="find-out"></div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2>My watchlist <span class="sp"></span><button class="btn" id="copy-wl">Copy for TradingView</button></h2>
+        <p class="sub">Tap ☆ anywhere on the site to add. Shared with the chart's "My watchlist".</p>
+        <div class="tbl-wrap"><table><thead><tr><th></th><th>Stock</th><th class="n">Close</th><th class="n">1D</th><th class="n">1W</th><th class="n">RS</th><th class="n">From high</th><th>Setup</th></tr></thead>
+          <tbody id="wl"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h2>Position size</h2>
+        <div class="form-grid">
+          <label>Capital (₹)<input id="ps-cap" type="number" value="1000000" /></label>
+          <label>Risk per trade (%)<input id="ps-risk" type="number" value="0.5" step="0.1" /></label>
+          <label>Entry (₹)<input id="ps-entry" type="number" step="0.05" /></label>
+          <label>Stop (₹)<input id="ps-stop" type="number" step="0.05" /></label>
+          <label>Max position (% of capital)<input id="ps-max" type="number" value="20" /></label>
+        </div>
+        <div class="result" id="ps-out"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>My holdings <span class="sp"></span><span class="pill" id="hold-new"></span></h2>
+      <p class="sub">Add what you hold. Latest NSE filings and headlines for them appear below; new items since your last visit are highlighted.</p>
+      <div class="row-f ac" style="margin-bottom:10px">
+        <input id="h-sym" placeholder="Symbol" style="width:140px" autocomplete="off" /><div class="ac-list" id="h-ac" hidden style="width:260px"></div>
+        <input id="h-qty" type="number" placeholder="Qty" style="width:100px" />
+        <input id="h-avg" type="number" placeholder="Avg price" step="0.05" style="width:120px" />
+        <button class="btn pri" id="h-add">Add</button>
+      </div>
+      <div class="tbl-wrap"><table><thead><tr><th>Stock</th><th class="n">Qty</th><th class="n">Avg</th><th class="n">Close</th><th class="n">1D</th><th class="n">P&amp;L</th><th class="n">P&amp;L %</th><th class="n">RS</th><th class="n">From high</th><th>Trend</th><th></th></tr></thead>
+        <tbody id="holdings"></tbody></table></div>
+      <h2 style="margin-top:18px">Filings &amp; news for my holdings</h2>
+      <ul class="news-list" id="hold-news"></ul>
+    </div>
+  </section>
+
+  <footer>Built from NSE end-of-day data by SA_Bot. Observations describe the market; they are not buy or sell recommendations.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script src="chart/mode.js?v=202701021943"></script>
+<script src="app.js?v=202701021943"></script>
+</body>
+</html>
